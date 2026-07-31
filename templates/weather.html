@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Professional Weather Dashboard</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#eef7ff;
+    transition:.4s;
+}
+
+body.dark{
+    background:#181818;
+    color:white;
+}
+
+.header{
+
+    background:linear-gradient(135deg,#007BFF,#00BFFF);
+
+    color:white;
+
+    padding:25px;
+
+    text-align:center;
+
+    box-shadow:0 3px 10px rgba(0,0,0,.25);
+
+}
+
+.header h1{
+
+    font-size:40px;
+
+}
+
+.header h3{
+
+    margin-top:10px;
+
+}
+
+.top-buttons{
+
+    margin-top:20px;
+
+}
+
+button{
+
+    border:none;
+
+    border-radius:8px;
+
+    padding:12px 20px;
+
+    cursor:pointer;
+
+    color:white;
+
+    font-weight:bold;
+
+    transition:.3s;
+
+}
+
+button:hover{
+
+    transform:scale(1.05);
+
+}
+
+.home-btn{
+
+    background:#28a745;
+
+}
+
+.logout-btn{
+
+    background:#dc3545;
+
+}
+
+.dark-btn{
+
+    background:#343a40;
+
+}
+
+.export-btn{
+
+    background:#6f42c1;
+
+}
+
+.search-box{
+
+    width:90%;
+
+    margin:35px auto;
+
+    display:flex;
+
+    justify-content:center;
+
+    gap:10px;
+
+    flex-wrap:wrap;
+
+}
+
+.search-box input{
+
+    width:60%;
+
+    padding:15px;
+
+    border:2px solid #007BFF;
+
+    border-radius:8px;
+
+    font-size:17px;
+
+}
+
+.search-btn{
+
+    background:#007BFF;
+
+}
+
+.error{
+
+    width:70%;
+
+    margin:auto;
+
+    background:#ffd8d8;
+
+    color:#b30000;
+
+    padding:15px;
+
+    border-radius:8px;
+
+    text-align:center;
+
+    font-weight:bold;
+
+    margin-bottom:20px;
+
+}
+
+.analytics{
+
+    width:95%;
+
+    margin:auto;
+
+    display:grid;
+
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+
+    gap:20px;
+
+}
+
+.card{
+
+    background:white;
+
+    border-radius:15px;
+
+    padding:25px;
+
+    text-align:center;
+
+    box-shadow:0 0 15px rgba(0,0,0,.15);
+
+}
+
+.dark .card{
+
+    background:#2d2d2d;
+
+}
+
+.card h2{
+
+    color:#007BFF;
+
+}
+
+.card p{
+
+    margin-top:15px;
+
+    font-size:28px;
+
+    font-weight:bold;
+
+}
+
+.weather-card{
+
+    width:450px;
+
+    margin:35px auto;
+
+    background:white;
+
+    border-radius:18px;
+
+    padding:30px;
+
+    text-align:center;
+
+    box-shadow:0 0 18px rgba(0,0,0,.25);
+
+}
+
+.dark .weather-card{
+
+    background:#2d2d2d;
+
+}
+
+.weather-card img{
+
+    width:90px;
+
+}
+
+.details{
+
+    display:grid;
+
+    grid-template-columns:repeat(2,1fr);
+
+    gap:12px;
+
+    margin-top:20px;
+
+}
+
+.detail{
+
+    background:#f4f9ff;
+
+    padding:12px;
+
+    border-radius:10px;
+
+}
+
+.dark .detail{
+
+    background:#3b3b3b;
+
+}
+
+.forecast{
+
+    width:95%;
+
+    margin:40px auto;
+
+    display:flex;
+
+    justify-content:center;
+
+    gap:20px;
+
+    flex-wrap:wrap;
+
+}
+
+.forecast-card{
+
+    width:170px;
+
+    background:white;
+
+    padding:20px;
+
+    border-radius:15px;
+
+    text-align:center;
+
+    box-shadow:0 0 10px rgba(0,0,0,.2);
+
+}
+
+.dark .forecast-card{
+
+    background:#2d2d2d;
+
+}
+
+.forecast-card img{
+
+    width:64px;
+
+}
+
+.section-title{
+
+    text-align:center;
+
+    margin:40px;
+
+    font-size:32px;
+
+    color:#007BFF;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="header">
+
+<h1>🌤 Professional Weather Dashboard</h1>
+
+<h3>Welcome {{ request.user.first_name }}</h3>
+
+<div class="top-buttons">
+
+<a href="{% url 'home' %}">
+<button class="home-btn">🏠 Home</button>
+</a>
+
+<a href="{% url 'logout' %}">
+<button class="logout-btn">🚪 Logout</button>
+</a>
+
+<a href="{% url 'export_csv' %}">
+<button class="export-btn">
+⬇ Export CSV
+</button>
+</a>
+
+<button
+class="dark-btn"
+onclick="toggleDark()">
+
+🌙 Dark Mode
+
+</button>
+
+</div>
+
+</div>
+
+<div class="search-box">
+
+<form method="POST">
+
+{% csrf_token %}
+
+<input
+type="text"
+name="city"
+placeholder="Search any city..."
+required>
+
+<button
+class="search-btn">
+
+🔍 Search
+
+</button>
+
+</form>
+
+</div>
+
+{% if error %}
+
+<div class="error">
+
+{{ error }}
+
+</div>
+
+{% endif %}
+
+<div class="analytics">
+
+<div class="card">
+
+<h2>Total Searches</h2>
+
+<p>{{ total_searches }}</p>
+
+</div>
+
+<div class="card">
+
+<h2>Average Temp</h2>
+
+<p>{{ average_temp|floatformat:1 }}°C</p>
+
+</div>
+
+<div class="card">
+
+<h2>Highest Temp</h2>
+
+<p>{{ highest_temp }}°C</p>
+
+</div>
+
+<div class="card">
+
+<h2>Lowest Temp</h2>
+
+<p>{{ lowest_temp }}°C</p>
+
+</div>
+
+</div>
+{% if weather %}
+
+<h2 class="section-title">Current Weather</h2>
+
+<div class="weather-card">
+
+    <h2>{{ weather.location.name }}</h2>
+
+    <h4>
+        {{ weather.location.region }},
+        {{ weather.location.country }}
+    </h4>
+
+    <br>
+
+    <img src="{{ weather.current.condition.icon }}">
+
+    <h2 style="margin-top:10px;">
+        {{ weather.current.temp_c }}°C
+    </h2>
+
+    <h3>{{ weather.current.condition.text }}</h3>
+
+    <br>
+
+    <div class="details">
+
+        <div class="detail">
+            🌡 <br>
+            <b>Feels Like</b><br>
+            {{ weather.current.feelslike_c }}°C
+        </div>
+
+        <div class="detail">
+            💧<br>
+            <b>Humidity</b><br>
+            {{ weather.current.humidity }}%
+        </div>
+
+        <div class="detail">
+            🌬<br>
+            <b>Wind</b><br>
+            {{ weather.current.wind_kph }} km/h
+        </div>
+
+        <div class="detail">
+            🔽<br>
+            <b>Pressure</b><br>
+            {{ weather.current.pressure_mb }} mb
+        </div>
+
+        <div class="detail">
+            👁<br>
+            <b>Visibility</b><br>
+            {{ weather.current.vis_km }} km
+        </div>
+
+        <div class="detail">
+            ☀<br>
+            <b>UV Index</b><br>
+            {{ weather.current.uv }}
+        </div>
+
+        <div class="detail">
+            🌅<br>
+            <b>Sunrise</b><br>
+            {{ forecast.0.astro.sunrise }}
+        </div>
+
+        <div class="detail">
+            🌇<br>
+            <b>Sunset</b><br>
+            {{ forecast.0.astro.sunset }}
+        </div>
+
+    </div>
+
+    <br>
+
+    <a href="{% url 'add_favourite' weather.location.name %}">
+        <button
+        style="background:#ffc107;color:black;">
+            ⭐ Add to Favourite
+        </button>
+    </a>
+
+</div>
+
+{% endif %}
+<!-- ================= SEARCH HISTORY ================= -->
+
+<h2 class="section-title">Weather Search History</h2>
+
+<div style="width:95%;margin:auto;overflow-x:auto;">
+
+<table style="width:100%;border-collapse:collapse;background:white;box-shadow:0 0 15px rgba(0,0,0,.15);">
+
+<tr style="background:#007BFF;color:white;">
+
+<th>ID</th>
+<th>City</th>
+<th>Country</th>
+<th>Temp</th>
+<th>Condition</th>
+<th>Humidity</th>
+<th>Wind</th>
+<th>Actions</th>
+
+</tr>
+
+{% for i in page_obj %}
+
+<tr style="text-align:center;">
+
+<td style="padding:12px;">{{ i.id }}</td>
+
+<td>{{ i.city }}</td>
+
+<td>{{ i.country }}</td>
+
+<td>{{ i.temperature }}°C</td>
+
+<td>{{ i.condition }}</td>
+
+<td>{{ i.humidity }}%</td>
+
+<td>{{ i.wind_speed }} km/h</td>
+
+<td>
+
+<a href="{% url 'edit_weather' i.id %}">
+<button
+style="background:#ffc107;color:black;">
+✏ Edit
+</button>
+</a>
+
+<a href="{% url 'delete_weather' i.id %}"
+onclick="return confirm('Delete this record?')">
+
+<button
+style="background:#dc3545;">
+Delete
+</button>
+
+</a>
+
+</td>
+
+</tr>
+
+{% empty %}
+
+<tr>
+
+<td colspan="8"
+style="padding:20px;">
+
+No Weather Records Found
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+</div>
+
+<br>
+
+<!-- ================= PAGINATION ================= -->
+
+<div style="text-align:center;margin:30px;">
+
+{% if page_obj.has_previous %}
+
+<a href="?page=1">
+<button>First</button>
+</a>
+
+<a href="?page={{ page_obj.previous_page_number }}">
+<button>Previous</button>
+</a>
+
+{% endif %}
+
+<button
+style="background:#28a745;">
+
+Page {{ page_obj.number }}
+of
+{{ page_obj.paginator.num_pages }}
+
+</button>
+
+{% if page_obj.has_next %}
+
+<a href="?page={{ page_obj.next_page_number }}">
+<button>Next</button>
+</a>
+
+<a href="?page={{ page_obj.paginator.num_pages }}">
+<button>Last</button>
+</a>
+
+{% endif %}
+
+</div>
+
+<!-- ================= TEMPERATURE CHART ================= -->
+
+<h2 class="section-title">
+Temperature Analytics
+</h2>
+
+<div style="
+width:90%;
+margin:auto;
+background:white;
+padding:25px;
+border-radius:15px;
+box-shadow:0 0 15px rgba(0,0,0,.15);">
+
+<canvas id="tempChart"></canvas>
+
+</div>
+
+<br><br>
+
+<!-- ================= DARK MODE ================= -->
+
+<script>
+
+function toggleDark(){
+
+document.body.classList.toggle("dark");
+
+localStorage.setItem(
+"theme",
+document.body.classList.contains("dark")
+);
+
+}
+
+if(localStorage.getItem("theme")=="true"){
+
+document.body.classList.add("dark");
+
+}
+
+</script>
+
+<!-- ================= CHART ================= -->
+
+<script>
+
+const ctx=document.getElementById("tempChart");
+
+new Chart(ctx,{
+
+type:"bar",
+
+data:{
+
+labels:[
+{% for i in page_obj %}
+"{{ i.city }}",
+{% endfor %}
+],
+
+datasets:[{
+
+label:"Temperature °C",
+
+data:[
+{% for i in page_obj %}
+{{ i.temperature }},
+{% endfor %}
+],
+
+backgroundColor:[
+"#007BFF",
+"#28A745",
+"#FFC107",
+"#DC3545",
+"#6F42C1",
+"#17A2B8"
+]
+
+}]
+
+},
+
+options:{
+
+responsive:true,
+
+plugins:{
+
+legend:{
+display:true
+}
+
+}
+
+}
+
+});
+
+</script>
+
+<footer style="
+margin-top:60px;
+padding:20px;
+text-align:center;
+background:#007BFF;
+color:white;">
+
+<h3>Professional Weather Dashboard</h3>
+
+<p>
+
+Built using
+
+Django • WeatherAPI • Chart.js • HTML • CSS • JavaScript
+
+</p>
+
+</footer>
+
+</body>
+</html>
